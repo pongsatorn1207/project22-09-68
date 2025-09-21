@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}เพิ่มข้อมูลวัว{% endblock %}
+
+{% block head_extra %}
+<style>
+  .form-card {
+    max-width: 600px;
+    margin: 0 auto;
+    border-radius: 12px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
+    padding: 25px;
+    background: #fff;
+  }
+  .form-card h4 {
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #333;
+  }
+  .btn-custom {
+    background: linear-gradient(45deg, #28a745, #218838);
+    border: none;
+    color: #fff;
+  }
+  .btn-custom:hover {
+    background: linear-gradient(45deg, #218838, #1e7e34);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <h4>➕ เพิ่มข้อมูลวัว</h4>
+  <form method="POST" action="{{ url_for('add_cow') }}">
+    <div class="mb-3">
+      <label for="rfid_tag" class="form-label">🐄 RFID Tag</label>
+      <input type="text" class="form-control" id="rfid_tag" name="rfid_tag" placeholder="เช่น 123456ABC" required>
+    </div>
+
+    <div class="mb-3">
+      <label for="cow_name" class="form-label">📛 ชื่อวัว</label>
+      <input type="text" class="form-control" id="cow_name" name="cow_name" placeholder="เช่น แม่แดง" required>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="gender" class="form-label">⚧ เพศ</label>
+        <select class="form-select" id="gender" name="gender">
+          <option value="เมีย">เมีย</option>
+          <option value="ผู้">ผู้</option>
+        </select>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label for="breed" class="form-label">🌱 สายพันธุ์</label>
+        <input type="text" class="form-control" id="breed" name="breed" placeholder="เช่น ไทยบราห์มัน">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="birthdate" class="form-label">🎂 วันเกิด</label>
+        <input type="date" class="form-control" id="birthdate" name="birthdate">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label for="weight" class="form-label">⚖️ น้ำหนัก (กก.)</label>
+        <input type="number" step="0.1" class="form-control" id="weight" name="weight" placeholder="เช่น 350">
+      </div>
+    </div>
+
+    <div class="d-grid">
+      <button type="submit" class="btn btn-custom">✅ บันทึกข้อมูลวัว</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

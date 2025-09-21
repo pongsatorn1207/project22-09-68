@@ -1,0 +1,10 @@
+{
+    "admin": {
+        "password": "admin123",
+        "role": "admin"
+    },
+    "qw": {
+        "password": "123",
+        "role": "user"
+    }
+}

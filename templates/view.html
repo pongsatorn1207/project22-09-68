@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>รายละเอียดวัว</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+  <h2 class="mb-4 text-center">รายละเอียดวัว</h2>
+
+  <div class="card shadow">
+    {% if cow['image_path'] %}
+      <img src="{{ url_for('static', filename=cow['image_path'].replace('static/', '')) }}" 
+           class="card-img-top" alt="ภาพอินฟราเรด">
+    {% else %}
+      <img src="{{ url_for('static', filename='no-image.png') }}" 
+           class="card-img-top" alt="ไม่มีภาพ">
+    {% endif %}
+
+    <div class="card-body">
+      <table class="table table-bordered">
+        <tr>
+          <th style="width: 200px;">ชื่อวัว</th>
+          <td>{{ cow['cow_name'] or 'ไม่ระบุ' }}</td>
+        </tr>
+        <tr>
+          <th>RFID Tag</th>
+          <td>{{ cow['rfid_tag'] or 'ไม่ระบุ' }}</td>
+        </tr>
+        <tr>
+          <th>อุณหภูมิ</th>
+          <td>{{ cow['temperature'] }} °C</td>
+        </tr>
+        <tr>
+          <th>วันเวลา</th>
+          <td>{{ cow['timestamp'] }}</td>
+        </tr>
+      </table>
+
+      <div class="text-center">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">⬅ กลับไปแดชบอร์ด</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
