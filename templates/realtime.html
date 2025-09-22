@@ -6,9 +6,9 @@
 <div class="row g-3">
   <div class="col-md-6">
     <div class="card shadow-sm">
-      <div class="card-header fw-semibold">กล้องRaspberry (RGB)</div>
+      <div class="card-header fw-semibold">กล้อง Raspberry (RGB)</div>
       <div class="card-body p-2 text-center">
-        <img src="{{ pi_stream_base }}/video_feed" style="max-width:100%; border-radius:8px;" />
+        <img src="{{ pi_stream_base }}/video_feed" class="camera-feed" />
       </div>
     </div>
   </div>
@@ -16,12 +16,22 @@
     <div class="card shadow-sm">
       <div class="card-header fw-semibold">กล้องอินฟราเรด MLX90640 (Thermal)</div>
       <div class="card-body p-2 text-center">
-        <img src="{{ pi_stream_base }}/thermal_feed" style="max-width:100%; border-radius:8px;" />
+        <img src="{{ pi_stream_base }}/thermal_feed" class="camera-feed" />
       </div>
     </div>
   </div>
 </div>
 
-<p class="small text-muted mt-3">
-</p>
+<style>
+  .camera-feed {
+    width: 100%;
+    max-width: 360px;     /* ✅ จำกัดไม่เกิน 360px */
+    height: 270px;        /* ✅ เล็กลง ประหยัด CPU */
+    object-fit: contain;  /* ✅ ไม่บิดเบี้ยว */
+    border-radius: 8px;
+    background: #000;     /* ✅ ถ้าไม่ขึ้นจะเห็นพื้นดำ */
+  }
+</style>
+
+<p class="small text-muted mt-3"></p>
 {% endblock %}

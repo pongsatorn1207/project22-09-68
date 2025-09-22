@@ -76,12 +76,12 @@ def get_cow_data(start_date=None, end_date=None):
     return rows
 
 def get_report_data(start_date=None, end_date=None):
-    conn = get_db()
+    conn = sqlite3.connect(DB)
     query = """
-        SELECT a.rfid_tag, a.cow_name, a.gender, a.breed,
-               c.temperature, c.timestamp, c.image_path
+        SELECT c.id, c.rfid_tag, c.temperature, c.timestamp, c.image_path,
+               a.cow_name, a.gender, a.breed
         FROM cow_data c
-        LEFT JOIN animals a ON c.animal_id = a.id
+        LEFT JOIN animals a ON c.rfid_tag = a.rfid_tag
         WHERE 1=1
     """
     params = []
@@ -100,8 +100,9 @@ def get_report_data(start_date=None, end_date=None):
 
     data = []
     count_normal, count_high = 0, 0
+
     for r in rows:
-        status = "สูง" if r["temperature"] >= 41 else "ปกติ"
+        status = "สูง" if r["temperature"] > 41 else "ปกติ"
         if status == "สูง":
             count_high += 1
         else:
@@ -109,7 +110,7 @@ def get_report_data(start_date=None, end_date=None):
 
         data.append({
             "rfid_tag": r["rfid_tag"],
-            "name": r["cow_name"],
+            "cow_name": r["cow_name"],
             "gender": r["gender"],
             "breed": r["breed"],
             "temperature": r["temperature"],
@@ -246,12 +247,12 @@ def dashboard():
     start_time = f"{start_hour}:{start_min}" if start_hour and start_min else None
     end_time   = f"{end_hour}:{end_min}" if end_hour and end_min else None
 
-    # ดึงข้อมูล (อาจจะว่าง)
+    # ดึงข้อมูลจาก DB
     data = get_data(date=date, start_time=start_time, end_time=end_time)
 
     return render_template(
         'dashboard.html',
-        data=data,
+        data=data,                     # ✅ ส่ง data ไป template
         active_page='dashboard',
         role=session.get('role'),
         username=session.get('user'),
@@ -261,6 +262,7 @@ def dashboard():
         end_hour_val=end_hour,
         end_min_val=end_min
     )
+
 
 @app.route("/download_xlsx")
 def download_xlsx():
@@ -393,6 +395,7 @@ def delete_user(username):
 def upload():
     image = request.files.get('image')
     temperature = request.form.get('temperature')
+
     if not image or not temperature:
         return "Missing image or temperature", 400
 
@@ -402,24 +405,29 @@ def upload():
         return "Invalid temperature", 400
 
     if temp_val < TEMP_THRESHOLD:
-        print(f"ℹTemp {temp_val} °C < {TEMP_THRESHOLD}, not saved")
+        print(f"ℹ Temp {temp_val:.2f} °C < {TEMP_THRESHOLD}, not saved")
         return "ต่ำกว่าเกณฑ์ ไม่บันทึก", 200
 
+    # ✅ เก็บ path แบบ relative + absolute
     fname = f"thermal_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"
-    save_path = os.path.join('static', 'uploads', fname)
-    os.makedirs(os.path.dirname(save_path), exist_ok=True)
-    image.save(save_path)
+    rel_path = os.path.join("uploads", fname)     # DB เก็บ rel_path
+    abs_path = os.path.join("static", rel_path)   # ไฟล์จริงเก็บใน static/uploads/
+    os.makedirs(os.path.dirname(abs_path), exist_ok=True)
+    image.save(abs_path)
 
+    # ✅ Insert ลง cow_data (ไม่มี RFID)
     conn = get_db()
-    conn.execute(
-        "INSERT INTO cow_data (temperature, timestamp, image_path) VALUES (?, datetime('now','localtime'), ?)",
-        (temp_val, save_path)
-    )
+    conn.execute("""
+        INSERT INTO cow_data (temperature, timestamp, image_path)
+        VALUES (?, datetime('now','localtime'), ?)
+    """, (temp_val, rel_path))
+
     conn.commit()
     conn.close()
 
-    send_telegram_alert(temp_val, save_path)
-    print(f"Saved + Alert: {temp_val} °C")
+    # ✅ ส่งแจ้งเตือน Telegram พร้อมรูป
+    send_telegram_alert(temp_val, abs_path)
+    print(f"Saved + Alert: {temp_val:.2f} °C")
     return "บันทึกสำเร็จ", 200
 
 # -------------------- Delete Image ------------------------
@@ -524,6 +532,13 @@ def download_pdf():
                      as_attachment=True,
                      download_name="cow_report.pdf",
                      mimetype="application/pdf")
+
+@app.route('/')
+def home():
+    if 'user' in session:
+        return redirect(url_for('dashboard'))
+    return redirect(url_for('login'))
+
 
 # -------------------- Run App -----------------------------
 if __name__ == '__main__':

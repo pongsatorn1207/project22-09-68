@@ -50,13 +50,13 @@
         </td>
         <td>{{ cow.timestamp }}</td>
         <td>
-          {% if cow.image_path %}
-            <img src="{{ url_for('static', filename=cow.image_path.split('static/')[-1]) }}" 
-                 alt="รูปวัว" width="100">
-          {% else %}
-            -
-          {% endif %}
-        </td>
+  {% if r['image_path'] %}
+    <img src="{{ url_for('static', filename=r['image_path']) }}" width="120">
+  {% else %}
+    ไม่มีภาพ
+  {% endif %}
+</td>
+
       </tr>
       {% endfor %}
     </tbody>
